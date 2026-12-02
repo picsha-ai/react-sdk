@@ -4,6 +4,8 @@ import AwsS3 from '@uppy/aws-s3';
 import Tus from '@uppy/tus';
 import Dashboard from '@uppy/react/dashboard';
 import RemoteSources, { type AvailablePluginsKeys } from '@uppy/remote-sources';
+import { s3KeyFromUploadUrl } from '../uploadKey';
+import { trackUploading } from '../uploadState';
 
 /** Cloud sources supported by the installed @uppy/remote-sources version
  *  (currently: Box, Dropbox, Facebook, GoogleDrive, Instagram, OneDrive,
@@ -23,6 +25,8 @@ export interface PicshaUploadWidgetProps {
     useResumable?: boolean;
     orgId?: string;
     config?: any;
+    /** Called with true when an upload batch starts and false when it completes or is cancelled. */
+    onIsUploadingChange?: (isUploading: boolean) => void;
     /**
      * URL of a deployed Uppy Companion server. When set, the Dashboard shows
      * cloud import tabs (Dropbox, Google Drive, ...) alongside local files.
@@ -52,6 +56,7 @@ export const PicshaUploadWidget: React.FC<PicshaUploadWidgetProps> = ({
     useResumable = false,
     orgId,
     config = {},
+    onIsUploadingChange,
     companionUrl,
     companionSources = ['Dropbox', 'GoogleDrive', 'Url'],
 }) => {
@@ -151,13 +156,7 @@ export const PicshaUploadWidget: React.FC<PicshaUploadWidgetProps> = ({
         const handler = async (_file: any, response: any) => {
             try {
                 if (response.uploadURL) {
-                    const url = new URL(response.uploadURL);
-                    let key = url.pathname.substring(1);
-                    if (useResumable) {
-                        // TUS saves the file to S3 at the bare UUID key (the last path segment)
-                        // It does not use the `/v1/upload/resumable` path internally in S3.
-                        key = url.pathname.split('/').pop() || key;
-                    }
+                    const key = s3KeyFromUploadUrl(response.uploadURL, useResumable);
 
                     const originalName = _file ? _file.name : 'uploaded-file';
 
@@ -215,13 +214,16 @@ export const PicshaUploadWidget: React.FC<PicshaUploadWidgetProps> = ({
         uppy.on('upload-error', uploadErrorHandler);
         uppy.on('restriction-failed', restrictionFailedHandler);
 
+        const stopTrackingUploads = onIsUploadingChange ? trackUploading(uppy, onIsUploadingChange) : undefined;
+
         return () => {
             uppy.off('upload-success', handler);
             uppy.off('error', errorHandler);
             uppy.off('upload-error', uploadErrorHandler);
             uppy.off('restriction-failed', restrictionFailedHandler);
+            stopTrackingUploads?.();
         };
-    }, [uppy, apiUrl, getToken, onUploadSuccess, onError]);
+    }, [uppy, apiUrl, getToken, onUploadSuccess, onError, onIsUploadingChange]);
 
     return (
         <div style={{ width: '100%', height: '100%' }}>
