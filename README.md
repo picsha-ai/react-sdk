@@ -142,3 +142,7 @@ npm run build
 ## Documentation
 
 Full API and delivery documentation: [picsha.ai/docs](https://www.picsha.ai/docs).
+
+## License
+
+[MIT](LICENSE)
