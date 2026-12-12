@@ -1,6 +1,6 @@
 {
     "name": "@picsha-ai/react",
-    "version": "2.3.0",
+    "version": "2.3.1",
     "description": "React SDK for Picsha AI Delivery and Uploads",
     "main": "dist/index.js",
     "module": "dist/index.mjs",
@@ -12,6 +12,7 @@
     "scripts": {
         "build": "tsup src/index.ts --format cjs,esm --dts",
         "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+        "prepublishOnly": "npm run build",
         "prepack": "node scripts/readme-source.mjs npm",
         "postpack": "node scripts/readme-source.mjs github"
     },
@@ -20,6 +21,7 @@
         "react-dom": ">=18.0.0"
     },
     "devDependencies": {
+        "@types/node": "^25.9.12",
         "@types/react": "^18.0.0",
         "@types/react-dom": "^18.0.0",
         "tsup": "^8.0.2",
