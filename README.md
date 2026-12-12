@@ -1,6 +1,6 @@
 # @picsha-ai/react
 
-React components for the [Picsha AI](https://www.picsha.ai) platform: an image component that builds delivery and transformation URLs, and an upload widget that sends files to your Picsha library.
+React components for the [Picsha AI](https://www.picsha.ai/?utm_source=github&utm_medium=readme&utm_campaign=react-sdk) platform: an image component that builds delivery and transformation URLs, and an upload widget that sends files to your Picsha library.
 
 ```bash
 npm install @picsha-ai/react
@@ -141,7 +141,7 @@ npm run build
 
 ## Documentation
 
-Full API and delivery documentation: [picsha.ai/docs](https://www.picsha.ai/docs).
+Full API and delivery documentation: [picsha.ai/docs](https://www.picsha.ai/docs?utm_source=github&utm_medium=readme&utm_campaign=react-sdk).
 
 ## License
 
